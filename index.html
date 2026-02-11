@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocole Norvégien</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: radial-gradient(circle at center, #0b0f1a 0%, #05070d 100%);
+        color: white;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        flex-direction: column;
+    }
+
+    h1 {
+        color: #4FC3F7;
+        margin-bottom: 10px;
+    }
+
+    p {
+        opacity: 0.8;
+    }
+
+    button {
+        padding: 15px 25px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: 0.3s ease;
+    }
+
+    #listenBtn {
+        background: #4FC3F7;
+        color: black;
+    }
+
+    #listenBtn:hover {
+        background: #29B6F6;
+    }
+
+    #continueBtn {
+        background: #4CAF50;
+        color: white;
+        display: none;
+    }
+
+    #status {
+        margin-top: 20px;
+        font-size: 18px;
+        min-height: 24px;
+    }
+
+    #success {
+        color: #4CAF50;
+        display: none;
+        margin-top: 15px;
+        font-size: 20px;
+    }
+
+    #error {
+        color: #FF5252;
+        display: none;
+        margin-top: 15px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Activation du Canal Norvégien</h1>
+<p>Prononcez le mot de validation pour établir la connexion.</p>
+
+<button id="listenBtn">🎤 Activer le micro</button>
+
+<div id="status"></div>
+<div id="success">✅ Connexion établie avec la station norvégienne.</div>
+<div id="error">❌ Signal brouillé. Répétez le protocole.</div>
+
+<button id="continueBtn" onclick="goNext()">Continuer la mission 🚀</button>
+
+<script>
+const expectedWords = ["Her går vi!", "tusen takk"]; 
+// 👉 Remplace ici par ton mot secret si besoin
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (!SpeechRecognition) {
+    document.getElementById("status").textContent =
+        "La reconnaissance vocale n'est pas supportée sur ce navigateur.";
+} else {
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "no-NO"; // Norvégien
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    const listenBtn = document.getElementById("listenBtn");
+    const statusEl = document.getElementById("status");
+    const successEl = document.getElementById("success");
+    const errorEl = document.getElementById("error");
+    const continueBtn = document.getElementById("continueBtn");
+
+    listenBtn.addEventListener("click", () => {
+        successEl.style.display = "none";
+        errorEl.style.display = "none";
+        statusEl.textContent = "🎧 Écoute en cours...";
+        recognition.start();
+    });
+
+    recognition.onresult = function(event) {
+        const spokenText = event.results[0][0].transcript
+            .toLowerCase()
+            .trim();
+
+        statusEl.textContent = "Vous avez dit : " + spokenText;
+
+        if (expectedWords.includes(spokenText)) {
+            successEl.style.display = "block";
+            errorEl.style.display = "none";
+            continueBtn.style.display = "inline-block";
+        } else {
+            successEl.style.display = "none";
+            errorEl.style.display = "block";
+            continueBtn.style.display = "none";
+        }
+    };
+
+    recognition.onerror = function(event) {
+        statusEl.textContent = "Erreur : " + event.error;
+    };
+}
+
+function goNext() {
+    // 👉 Remplace l’URL ci-dessous par ta page Genially
+    window.location.href = "https://ton-lien-genially-ici.com";
+}
+</script>
+
+</body>
+</html>
